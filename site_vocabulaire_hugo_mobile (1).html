@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vocabulaire Hugo – QCM</title>
+  <style>
+    :root{
+      --bg:#121417;
+      --panel:#191d22;
+      --panel2:#15191e;
+      --text:#e9eef6;
+      --muted:#a7b3c7;
+      --accent:#6aa7ff;
+      --ok:#35d07f;
+      --bad:#ff5a6a;
+      --border:rgba(255,255,255,.10);
+      --border2:rgba(255,255,255,.16);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      line-height:1.35;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:22px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .title h1{margin:0;font-size:20px}
+    .title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .trophy{
+      display:flex;align-items:center;gap:10px;
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:10px 12px;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      user-select:none;
+    }
+    .trophy:hover{border-color:rgba(106,167,255,.5)}
+    .trophy .ico{font-size:18px}
+    .trophy .meta{display:flex;flex-direction:column;gap:2px}
+    .trophy .meta .label{color:var(--muted);font-size:12px}
+    .trophy .meta .value{font-weight:800}
+    .grid{display:grid;gap:14px}
+    @media(min-width:820px){ .grid{grid-template-columns:1fr 1fr} }
+    .card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .card h2{margin:0 0 6px;font-size:16px}
+    .card p{margin:0 0 12px;color:var(--muted);font-size:13px}
+    .btnRow{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      background:rgba(106,167,255,.18);
+      border:1px solid rgba(106,167,255,.45);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:750;
+    }
+    .btn:hover{background:rgba(106,167,255,.25)}
+    .btn.secondary{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      color:var(--muted);
+      font-weight:650;
+    }
+    .btn.secondary:hover{border-color:var(--border2); color:var(--text)}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      color:var(--muted);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:13px;
+    }
+    .screen{display:none}
+    .screen.active{display:block}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      margin:12px 0 14px;
+    }
+    .qcard{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      margin:12px 0;
+    }
+    .qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .qhead .left{display:flex;flex-direction:column;gap:6px}
+    .qnum{color:var(--accent);font-weight:900}
+    .word{font-size:20px;font-weight:900;letter-spacing:.2px}
+    .choices{display:grid;gap:10px;margin-top:12px}
+    @media(min-width:720px){ .choices{grid-template-columns:1fr 1fr} }
+    .choice{
+      text-align:left;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      min-height:52px;
+    }
+    .choice:hover{border-color:rgba(106,167,255,.55)}
+    .choice[disabled]{opacity:.75; cursor:not-allowed}
+    .choice.correct{border-color:rgba(53,208,127,.7); background:rgba(53,208,127,.10)}
+    .choice.wrong{border-color:rgba(255,90,106,.7); background:rgba(255,90,106,.10)}
+    .feedback{margin-top:12px;font-weight:800}
+    .feedback.ok{color:var(--ok)}
+    .feedback.bad{color:var(--bad)}
+    .small{margin-top:6px;color:var(--muted);font-size:13px}
+    .results h2{margin-top:0}
+    .list{
+      margin:10px 0 0;
+      padding:0;
+      list-style:none;
+      display:grid;gap:10px;
+    }
+    .li{
+      background:var(--panel2);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+    }
+    .li .k{font-weight:900}
+    .li .v{color:var(--muted);margin-top:6px}
+    .hr{height:1px;background:var(--border);margin:14px 0}
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+    }
+    .table th,.table td{
+      padding:10px 12px;
+      font-size:13px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    .table th{color:var(--muted);text-align:left;background:rgba(255,255,255,.03)}
+    .table tr:last-child td{border-bottom:none}
+    .danger{color:var(--bad);font-weight:800}
+    .okc{color:var(--ok);font-weight:800}
+    .muted{color:var(--muted)}
+  
+    @supports(padding:max(0px)){
+      .wrap{padding-left:max(22px, env(safe-area-inset-left)); padding-right:max(22px, env(safe-area-inset-right));}
+    }
+    @media(max-width:520px){
+      .wrap{padding:16px}
+      .title h1{font-size:18px}
+      .word{font-size:22px}
+      .choice{min-height:58px; padding:14px 14px; font-size:15px}
+      .btn{padding:12px 14px}
+      .pill{padding:9px 11px}
+      .trophy{width:100%; justify-content:center}
+    }
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:20;
+      background:rgba(18,20,23,.85);
+      backdrop-filter: blur(10px);
+      border-radius:14px;
+      padding:10px 10px;
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Vocabulaire – « Chose vue un jour de printemps »</h1>
+        <p>Mode Évaluation (10 mots aléatoires) ou Entraînement (20 mots). Score sauvegardé.</p>
+      </div>
+
+      <div class="trophy" id="trophyBtn" title="Voir l'historique des scores">
+        <div class="ico">🏆</div>
+        <div class="meta">
+          <div class="label">Score (dernier)</div>
+          <div class="value" id="lastScore">—</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="screen active" id="screen-home">
+      <div class="grid">
+        <div class="card">
+          <h2>🧪 Mode Évaluation</h2>
+          <p>10 mots tirés au hasard. QCM. À la fin : score + erreurs (sans fiche à réviser).</p>
+          <div class="btnRow">
+            <button class="btn" id="startEval">Commencer</button>
+            <span class="pill">10 questions</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🏋️ Mode Entraînement</h2>
+          <p>Les 20 mots dans le désordre. QCM. À la fin : score + erreurs + liste des mots à reprendre.</p>
+          <div class="btnRow">
+            <button class="btn" id="startTrain">Commencer</button>
+            <span class="pill">20 questions</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>📌 Règle du jeu</h2>
+        <p>Chaque question = 1 mot → 4 définitions (1 vraie + 3 pièges). Tu cliques, tu vois la correction, puis question suivante.</p>
+        <div class="btnRow">
+          <button class="btn secondary" id="openHistory">Voir l’historique des scores</button>
+          <button class="btn secondary" id="clearHistory">Effacer l’historique</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-quiz">
+      <div class="topbar">
+        <button class="btn secondary" id="backHome">⬅ Accueil</button>
+        <div class="pill"><span id="modeLabel">Mode</span> • <span id="progress">0</span>/<span id="total">0</span></div>
+        <div class="pill">Score : <span id="scoreNow">0</span></div>
+      </div>
+
+      <div class="qcard" id="questionCard">
+        <div class="qhead">
+          <div class="left">
+            <div class="qnum" id="qnum">Q1</div>
+            <div class="word" id="word">mot</div>
+            <div class="small muted">Choisis la bonne définition.</div>
+          </div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="feedback" id="feedback" style="display:none"></div>
+        <div class="small" id="explain" style="display:none"></div>
+
+        <div class="hr"></div>
+
+        <div class="btnRow">
+          <button class="btn" id="nextBtn" disabled>Suivant</button>
+          <button class="btn secondary" id="restartBtn">Recommencer ce mode</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-results">
+      <div class="card results">
+        <h2>Résultats</h2>
+        <p class="muted" id="resultsMeta"></p>
+        <div class="pill"><span class="scorebig" id="finalScore">Score : —</span></div>
+
+        <div class="hr"></div>
+
+        <h2 style="font-size:15px;margin-bottom:6px">Erreurs</h2>
+        <p class="muted" id="noErrors" style="display:none">Aucune erreur.</p>
+        <ul class="list" id="errorsList"></ul>
+
+        <div id="studyBlock" style="display:none">
+          <div class="hr"></div>
+          <h2 style="font-size:15px;margin-bottom:6px">Mots à reprendre</h2>
+          <p class="muted">Uniquement en mode Entraînement : ta mini-liste de révision.</p>
+          <ul class="list" id="studyList"></ul>
+        </div>
+
+        <div class="hr"></div>
+        <div class="btnRow">
+          <button class="btn" id="backHome2">⬅ Retour accueil</button>
+          <button class="btn secondary" id="redoSame">Refaire le même mode</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-history">
+      <div class="card">
+        <div class="topbar" style="margin:0 0 8px">
+          <button class="btn secondary" id="backHome3">⬅ Accueil</button>
+          <div class="pill">🏆 Historique des scores</div>
+        </div>
+
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px">
+        <table class="table" id="histTable">
+          <thead>
+            <tr>
+              <th>Date & heure</th>
+              <th>Mode</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+        </div>
+
+        <div class="hr"></div>
+        <div class="btnRow">
+          <button class="btn secondary" id="clearHistory2">Effacer l’historique</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const WORDS = [
+  { w:"hagard", d:"Se dit d’un regard perdu, choqué, traumatisé." },
+  { w:"chaume", d:"Paille utilisée pour couvrir le toit d’une chaumière." },
+  { w:"sinistre", d:"Inquiétant, funeste ; ancien sens : gauche." },
+  { w:"grabat", d:"Couchage de fortune, lit misérable, de mauvaise qualité." },
+  { w:"licol", d:"Pièce d’attelage autour de la tête du cheval pour le mener." },
+  { w:"ravauder", d:"Raccommoder, réparer un tissu (bas, draps, vêtements…)." },
+  { w:"âtre", d:"Foyer de la cheminée, endroit où brûle le feu." },
+  { w:"loup", d:"Masque qui cache le haut du visage (bal masqué)." },
+  { w:"steamer", d:"Bateau à vapeur." },
+  { w:"ébranler", d:"Secouer, faire trembler, déstabiliser." },
+  { w:"goule", d:"Créature mythologique qui se nourrit de cadavres." },
+  { w:"langes", d:"Tissus dont on entoure/enveloppe le corps du bébé." },
+  { w:"once", d:"Panthère des neiges." },
+  { w:"basilic", d:"Lézard (célèbre pour courir sur l’eau dans certains récits)." },
+  { w:"chacal", d:"Canidé sauvage (proche des loups/renards ; donc aussi du fennec)." },
+  { w:"passereau", d:"Petit oiseau." },
+  { w:"râle", d:"Dernier souffle / bruit respiratoire avant la mort." },
+  { w:"sépulcral", d:"Qui évoque la tombe/la sépulture, funèbre." },
+  { w:"sureau", d:"Arbuste portant des baies (souvent noires)." },
+  { w:"chaumière", d:"Maison paysanne modeste, souvent au toit de chaume." },
+];
+
+const LS_HISTORY = "hugo_vocab_history_v1";
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function sample(arr, n){ return shuffle(arr).slice(0,n); }
+
+function nowString(){
+  const dt = new Date();
+  const pad = (x)=>String(x).padStart(2,"0");
+  return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+}
+
+function getHistory(){
+  try{
+    const raw = localStorage.getItem(LS_HISTORY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function saveHistory(entry){
+  const hist = getHistory();
+  hist.unshift(entry);
+  localStorage.setItem(LS_HISTORY, JSON.stringify(hist.slice(0,200)));
+}
+function clearHistory(){ localStorage.removeItem(LS_HISTORY); }
+
+const screens = {
+  home: document.getElementById("screen-home"),
+  quiz: document.getElementById("screen-quiz"),
+  results: document.getElementById("screen-results"),
+  history: document.getElementById("screen-history"),
+};
+function show(name){
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screens[name].classList.add("active");
+}
+
+function updateLastScoreBadge(){
+  const hist = getHistory();
+  const last = hist[0];
+  document.getElementById("lastScore").textContent = last ? `${last.score}/${last.total}` : "—";
+}
+
+let MODE = null;
+let quizItems = [];
+let idx = 0;
+let score = 0;
+let locked = false;
+let mistakes = [];
+let currentOptions = [];
+let currentAnswer = null;
+
+const modeLabel = document.getElementById("modeLabel");
+const progressEl = document.getElementById("progress");
+const totalEl = document.getElementById("total");
+const scoreNowEl = document.getElementById("scoreNow");
+const qnumEl = document.getElementById("qnum");
+const wordEl = document.getElementById("word");
+const choicesEl = document.getElementById("choices");
+const feedbackEl = document.getElementById("feedback");
+const explainEl = document.getElementById("explain");
+const nextBtn = document.getElementById("nextBtn");
+
+function buildOptions(item){
+  const correct = item.d;
+  const others = WORDS.filter(x => x.w !== item.w).map(x => x.d);
+  const distractors = sample(others, 3);
+  const opts = shuffle([{text:correct,isCorrect:true}, ...distractors.map(t=>({text:t,isCorrect:false}))]);
+  return { opts, correct };
+}
+
+function renderQuestion(){
+  locked = false;
+  feedbackEl.style.display = "none";
+  explainEl.style.display = "none";
+  nextBtn.disabled = true;
+  choicesEl.innerHTML = "";
+
+  const total = quizItems.length;
+  const item = quizItems[idx];
+
+  progressEl.textContent = String(idx+1);
+  totalEl.textContent = String(total);
+  scoreNowEl.textContent = String(score);
+  qnumEl.textContent = `Q${idx+1}`;
+  wordEl.textContent = item.w;
+
+  const { opts, correct } = buildOptions(item);
+  currentOptions = opts;
+  currentAnswer = correct;
+
+  opts.forEach((o) => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = o.text;
+    btn.addEventListener("click", () => choose(o, btn));
+    choicesEl.appendChild(btn);
+  });
+}
+
+function choose(opt, btn){
+  if(locked) return;
+  locked = true;
+  Array.from(choicesEl.querySelectorAll("button.choice")).forEach(b => b.disabled = true);
+
+  const buttons = Array.from(choicesEl.querySelectorAll("button.choice"));
+  buttons.forEach((b,i) => {
+    if(currentOptions[i].isCorrect) b.classList.add("correct");
+  });
+
+  if(opt.isCorrect){
+    score += 1;
+    feedbackEl.textContent = "✅ Correct";
+    feedbackEl.className = "feedback ok";
+  }else{
+    btn.classList.add("wrong");
+    feedbackEl.textContent = "❌ Faux";
+    feedbackEl.className = "feedback bad";
+    mistakes.push({ w: quizItems[idx].w, correct: currentAnswer, chosen: opt.text });
+  }
+
+  feedbackEl.style.display = "block";
+  explainEl.textContent = `Définition attendue : ${currentAnswer}`;
+  explainEl.style.display = "block";
+  scoreNowEl.textContent = String(score);
+  nextBtn.disabled = false;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function finish(){
+  saveHistory({ when: nowString(), mode: MODE, score: score, total: quizItems.length });
+  updateLastScoreBadge();
+
+  const modeTxt = (MODE === "evaluation") ? "Évaluation" : "Entraînement";
+  document.getElementById("resultsMeta").textContent = `${modeTxt} • ${quizItems.length} questions • ${nowString()}`;
+  document.getElementById("finalScore").textContent = `Score : ${score} / ${quizItems.length}`;
+
+  const errorsList = document.getElementById("errorsList");
+  errorsList.innerHTML = "";
+  const noErrors = document.getElementById("noErrors");
+  noErrors.style.display = mistakes.length ? "none" : "block";
+
+  mistakes.forEach(m => {
+    const li = document.createElement("li");
+    li.className = "li";
+    li.innerHTML = `<div class="k">${m.w}</div>
+                    <div class="v"><span class="danger">Ta réponse :</span> ${escapeHtml(m.chosen)}</div>
+                    <div class="v"><span class="okc">Bonne définition :</span> ${escapeHtml(m.correct)}</div>`;
+    errorsList.appendChild(li);
+  });
+
+  const studyBlock = document.getElementById("studyBlock");
+  const studyList = document.getElementById("studyList");
+  studyList.innerHTML = "";
+
+  if(MODE === "entrainement"){
+    studyBlock.style.display = "block";
+    const missed = Array.from(new Set(mistakes.map(m => m.w)));
+    if(missed.length === 0){
+      const li = document.createElement("li");
+      li.className = "li";
+      li.innerHTML = `<div class="k">Aucun mot à reprendre</div><div class="v">Tout est juste.</div>`;
+      studyList.appendChild(li);
+    }else{
+      missed.forEach(w => {
+        const item = WORDS.find(x => x.w === w);
+        const li = document.createElement("li");
+        li.className = "li";
+        li.innerHTML = `<div class="k">${item.w}</div><div class="v">${escapeHtml(item.d)}</div>`;
+        studyList.appendChild(li);
+      });
+    }
+  }else{
+    studyBlock.style.display = "none";
+  }
+
+  show("results");
+}
+
+function start(mode){
+  MODE = mode;
+  idx = 0;
+  score = 0;
+  mistakes = [];
+
+  if(mode === "evaluation"){
+    quizItems = sample(WORDS, 10);
+    modeLabel.textContent = "Évaluation";
+  }else{
+    quizItems = shuffle(WORDS);
+    modeLabel.textContent = "Entraînement";
+  }
+
+  show("quiz");
+  renderQuestion();
+}
+
+function restart(){ start(MODE); }
+
+function next(){
+  if(idx < quizItems.length - 1){
+    idx += 1;
+    renderQuestion();
+  }else{
+    finish();
+  }
+}
+
+function renderHistory(){
+  const body = document.getElementById("histBody");
+  body.innerHTML = "";
+  const hist = getHistory();
+  if(hist.length === 0){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td colspan="3" class="muted">Aucun score sauvegardé pour l’instant.</td>`;
+    body.appendChild(tr);
+    return;
+  }
+  hist.forEach(h => {
+    const tr = document.createElement("tr");
+    const modeTxt = (h.mode === "evaluation") ? "Évaluation" : "Entraînement";
+    tr.innerHTML = `<td>${h.when}</td><td>${modeTxt}</td><td><strong>${h.score}/${h.total}</strong></td>`;
+    body.appendChild(tr);
+  });
+}
+
+document.getElementById("startEval").addEventListener("click", () => start("evaluation"));
+document.getElementById("startTrain").addEventListener("click", () => start("entrainement"));
+document.getElementById("backHome").addEventListener("click", () => show("home"));
+document.getElementById("backHome2").addEventListener("click", () => show("home"));
+document.getElementById("backHome3").addEventListener("click", () => show("home"));
+document.getElementById("nextBtn").addEventListener("click", next);
+document.getElementById("restartBtn").addEventListener("click", restart);
+document.getElementById("redoSame").addEventListener("click", restart);
+
+document.getElementById("trophyBtn").addEventListener("click", () => { renderHistory(); show("history"); });
+document.getElementById("openHistory").addEventListener("click", () => { renderHistory(); show("history"); });
+
+document.getElementById("clearHistory").addEventListener("click", () => { clearHistory(); updateLastScoreBadge(); });
+document.getElementById("clearHistory2").addEventListener("click", () => { clearHistory(); renderHistory(); updateLastScoreBadge(); });
+
+updateLastScoreBadge();
+</script>
+</body>
+</html>
